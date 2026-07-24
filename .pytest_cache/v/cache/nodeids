@@ -1,0 +1,12 @@
+[
+  "tests/test_core.py::test_answer_key_normalization_requires_complete_coverage",
+  "tests/test_core.py::test_document_processor_supports_pdf_docx_and_txt",
+  "tests/test_core.py::test_json_parser_accepts_fenced_json_and_rejects_invalid_json",
+  "tests/test_core.py::test_prompt_contains_context_and_settings",
+  "tests/test_core.py::test_question_paper_normalization_enforces_marks_and_mcq_options",
+  "tests/test_core.py::test_request_validation_rejects_inconsistent_total_marks",
+  "tests/test_core.py::test_upload_persists_safe_unique_file",
+  "tests/test_core.py::test_upload_rejects_unsupported_extension",
+  "tests/test_exports.py::test_all_report_formats_create_non_empty_files",
+  "tests/test_exports.py::test_utility_formatters_and_dashboard_stats"
+]
