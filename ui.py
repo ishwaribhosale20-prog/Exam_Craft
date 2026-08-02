@@ -19,103 +19,104 @@ from utils import format_file_size, format_reading_time
 APP_CSS = """
 <style>
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 :root{
 
 --primary:#6366F1;
---primary2:#8B5CF6;
-
+--primary-hover:#4F46E5;
 --secondary:#06B6D4;
-
 --success:#10B981;
-
+--warning:#F59E0B;
 --danger:#EF4444;
 
---warning:#F59E0B;
-
---bg1:#08131f;
---bg2:#0f172a;
---bg3:#111827;
-
---card:rgba(255,255,255,.08);
-
+--bg:#07111F;
+--bg2:#0F172A;
+--card:rgba(255,255,255,.07);
+--glass:rgba(255,255,255,.06);
 --border:rgba(255,255,255,.10);
 
---text:#ffffff;
-
---muted:#cbd5e1;
+--text:#F8FAFC;
+--muted:#CBD5E1;
 
 }
 
-html,body,[class*="css"]{
+html,
+body,
+[class*="css"]{
 
-font-family:'Poppins',sans-serif;
+font-family:'Inter',sans-serif;
 
 color:var(--text);
 
 }
 
-/* Background */
+/* ---------------- App Background ---------------- */
 
 .stApp{
 
 background:
 
 radial-gradient(circle at top left,
-rgba(99,102,241,.25),
+rgba(99,102,241,.20),
 transparent 28%),
 
 radial-gradient(circle at bottom right,
-rgba(6,182,212,.20),
-transparent 35%),
+rgba(6,182,212,.15),
+transparent 32%),
 
 linear-gradient(
 135deg,
-var(--bg1),
-var(--bg2),
-var(--bg3)
+#07111F,
+#0F172A,
+#111827
 );
 
 }
 
-/* Sidebar */
+/* ---------------- Sidebar ---------------- */
 
 [data-testid="stSidebar"]{
 
-background:#0B1220;
+background:#091320;
 
 border-right:1px solid rgba(255,255,255,.08);
 
 }
 
-[data-testid="stSidebar"] h1{
-
-font-size:30px;
-
-font-weight:700;
+[data-testid="stSidebar"] *{
 
 color:white;
 
 }
 
-[data-testid="stSidebar"] p{
+/* ---------------- Scrollbar ---------------- */
 
-color:#CBD5E1;
+::-webkit-scrollbar{
+
+width:8px;
 
 }
 
-/* Header */
+::-webkit-scrollbar-thumb{
+
+background:#6366F1;
+
+border-radius:999px;
+
+}
+
+/* ---------------- Headings ---------------- */
 
 .ec-eyebrow{
 
-font-size:14px;
-
-font-weight:600;
-
-color:#60A5FA;
+font-size:13px;
 
 letter-spacing:2px;
+
+font-weight:700;
+
+color:#60A5FA;
 
 text-transform:uppercase;
 
@@ -125,11 +126,11 @@ text-transform:uppercase;
 
 font-size:54px;
 
-font-weight:700;
+font-weight:800;
 
-margin-top:5px;
+margin:10px 0;
 
-margin-bottom:10px;
+line-height:1.1;
 
 color:white;
 
@@ -139,35 +140,37 @@ color:white;
 
 font-size:18px;
 
-line-height:1.8;
-
 max-width:900px;
+
+line-height:1.8;
 
 color:#CBD5E1;
 
 }
 
-/* Glass Cards */
+/* ---------------- Glass Panel ---------------- */
 
 .ec-panel{
 
-background:var(--card);
+background:rgba(255,255,255,.07);
 
-backdrop-filter:blur(22px);
+backdrop-filter:blur(24px);
 
-border-radius:22px;
+border-radius:24px;
 
-border:1px solid var(--border);
+padding:30px;
 
-padding:28px;
-
-margin-bottom:22px;
+border:1px solid rgba(255,255,255,.08);
 
 box-shadow:
 
-0 20px 50px rgba(0,0,0,.35);
+0 15px 40px rgba(0,0,0,.35);
+
+margin-bottom:22px;
 
 transition:.35s;
+
+animation:fadeUp .5s ease;
 
 }
 
@@ -177,11 +180,11 @@ transform:translateY(-5px);
 
 box-shadow:
 
-0 35px 65px rgba(0,0,0,.45);
+0 25px 55px rgba(0,0,0,.45);
 
 }
 
-/* Upload */
+/* ---------------- Upload ---------------- */
 
 [data-testid="stFileUploader"]{
 
@@ -201,96 +204,34 @@ transition:.35s;
 
 border-color:#06B6D4;
 
-background:rgba(255,255,255,.06);
+background:rgba(255,255,255,.07);
 
 }
 
-/* Divider */
+/* ---------------- Inputs ---------------- */
 
-hr{
-
-border-color:rgba(255,255,255,.08);
-
-}
-
-/* Metric cards */
-
-[data-testid="metric-container"]{
-
-background:rgba(255,255,255,.05);
-
-border-radius:18px;
-
-padding:18px;
-
-border:1px solid rgba(255,255,255,.08);
-
-box-shadow:0 10px 30px rgba(0,0,0,.25);
-
-}
-
-/* Scrollbar */
-
-::-webkit-scrollbar{
-
-width:8px;
-
-}
-
-::-webkit-scrollbar-thumb{
-
-background:#6366F1;
-
-border-radius:50px;
-
-}
-/* ---------- TEXT INPUT ---------- */
-
-.stTextInput input{
-
-background:#ffffff !important;
-
-color:#111827 !important;
-
-border-radius:12px !important;
-
-border:2px solid transparent !important;
-
-padding:12px !important;
-
-font-size:15px !important;
-
-}
-
-.stTextInput input:focus{
-
-border:2px solid #6366F1 !important;
-
-box-shadow:0 0 10px rgba(99,102,241,.35);
-
-}
-/* ---------- NUMBER INPUT ---------- */
-
+.stTextInput input,
 .stNumberInput input{
 
 background:white !important;
 
 color:#111827 !important;
 
-font-weight:600;
+border-radius:14px !important;
 
-border-radius:12px !important;
+padding:12px !important;
+
+border:none !important;
+
+font-weight:500;
 
 }
-/* ---------- SELECTBOX ---------- */
 
 div[data-baseweb="select"]{
 
 background:white !important;
 
-border-radius:12px !important;
-
-color:black !important;
+border-radius:14px !important;
 
 }
 
@@ -299,32 +240,8 @@ div[data-baseweb="select"] *{
 color:black !important;
 
 }
-/* ---------- MULTISELECT ---------- */
 
-div[data-baseweb="tag"]{
-
-background:#6366F1 !important;
-
-color:white !important;
-
-border-radius:20px !important;
-
-font-weight:600;
-
-}
-
-div[data-baseweb="tag"] span{
-
-color:white !important;
-
-}
-
-div[data-baseweb="popover"]{
-
-color:black !important;
-
-}
-/* ---------- BUTTON ---------- */
+/* ---------------- Buttons ---------------- */
 
 .stButton>button{
 
@@ -340,15 +257,15 @@ font-size:17px;
 
 font-weight:700;
 
-letter-spacing:.3px;
-
 background:linear-gradient(135deg,#6366F1,#8B5CF6);
 
 color:white;
 
 transition:.35s;
 
-box-shadow:0 12px 35px rgba(99,102,241,.35);
+box-shadow:
+
+0 12px 30px rgba(99,102,241,.35);
 
 }
 
@@ -356,16 +273,17 @@ box-shadow:0 12px 35px rgba(99,102,241,.35);
 
 transform:translateY(-4px);
 
-background:linear-gradient(135deg,#4F46E5,#2563EB);
+box-shadow:
 
-box-shadow:0 18px 45px rgba(99,102,241,.55);
+0 20px 45px rgba(99,102,241,.45);
 
 }
+
 .stDownloadButton>button{
 
-background:linear-gradient(135deg,#14B8A6,#06B6D4);
+width:100%;
 
-color:white;
+height:50px;
 
 border:none;
 
@@ -373,32 +291,17 @@ border-radius:14px;
 
 font-weight:700;
 
-height:50px;
+background:linear-gradient(135deg,#14B8A6,#06B6D4);
+
+color:white;
 
 }
 
-.stDownloadButton>button:hover{
+/* ---------------- Metrics ---------------- */
 
-background:linear-gradient(135deg,#0D9488,#0891B2);
-
-}
-label{
-
-color:#E5E7EB !important;
-
-font-weight:600 !important;
-
-font-size:15px !important;
-
-}
-.stProgress>div>div{
-
-background:linear-gradient(90deg,#6366F1,#06B6D4);
-
-}
 [data-testid="metric-container"]{
 
-background:rgba(255,255,255,.08);
+background:rgba(255,255,255,.06);
 
 padding:20px;
 
@@ -408,50 +311,57 @@ border:1px solid rgba(255,255,255,.08);
 
 transition:.3s;
 
+box-shadow:
+
+0 8px 24px rgba(0,0,0,.25);
+
 }
 
 [data-testid="metric-container"]:hover{
 
-transform:translateY(-4px);
+transform:translateY(-5px);
 
-background:rgba(255,255,255,.12);
+background:rgba(255,255,255,.10);
 
 }
 
 [data-testid="metric-container"] label{
 
-font-size:15px;
-
 color:#CBD5E1 !important;
+
+font-weight:600;
 
 }
 
 [data-testid="stMetricValue"]{
 
-font-size:32px;
+font-size:34px;
 
-font-weight:700;
-
-color:white;
+font-weight:800;
 
 }
-/* ---------------- QUESTION CARDS ---------------- */
+
+/* ---------------- Question Card ---------------- */
 
 .ec-question{
 
-background:rgba(255,255,255,.08);
+background:rgba(255,255,255,.06);
 
-border-left:6px solid #6366F1;
+border-left:5px solid #6366F1;
 
-border-radius:18px;
-
-padding:22px;
+padding:24px;
 
 margin:18px 0;
 
-box-shadow:0 10px 30px rgba(0,0,0,.25);
+border-radius:18px;
 
 transition:.3s;
+
+box-shadow:
+
+0 10px 25px rgba(0,0,0,.22);
+
+animation:fadeUp .45s ease;
 
 }
 
@@ -459,17 +369,7 @@ transition:.3s;
 
 transform:translateY(-4px);
 
-border-left:6px solid #06B6D4;
-
-box-shadow:0 20px 45px rgba(0,0,0,.35);
-
-}
-
-.ec-question strong{
-
-font-size:19px;
-
-color:white;
+border-left-color:#06B6D4;
 
 }
 
@@ -483,103 +383,89 @@ border-radius:999px;
 
 background:linear-gradient(135deg,#6366F1,#8B5CF6);
 
-color:white;
-
 font-size:12px;
 
 font-weight:700;
+
+color:white;
 
 margin-bottom:12px;
 
 }
 
-
-
-/* ---------------- ANSWER CARD ---------------- */
+/* ---------------- Answer Card ---------------- */
 
 .ec-answer{
 
-background:rgba(255,255,255,.06);
-
-border-radius:18px;
-
-padding:18px;
-
-margin:16px 0;
+background:rgba(255,255,255,.05);
 
 border-left:5px solid #10B981;
-
-}
-
-
-
-/* ---------------- EXPORT CARD ---------------- */
-
-.ec-export{
-
-background:rgba(255,255,255,.07);
 
 padding:22px;
 
 border-radius:18px;
 
-margin-top:20px;
+margin:18px 0;
+
+animation:fadeUp .45s ease;
+
+}
+
+/* ---------------- Export ---------------- */
+
+.ec-export{
+
+background:rgba(255,255,255,.06);
+
+padding:24px;
+
+border-radius:18px;
 
 border:1px solid rgba(255,255,255,.08);
 
+margin-top:20px;
+
 }
 
+/* ---------------- Alerts ---------------- */
 
-
-/* ---------------- SUCCESS BOX ---------------- */
-
+[data-testid="stAlert"],
+[data-testid="stInfo"],
 [data-testid="stSuccess"]{
 
-border-radius:15px;
+border-radius:16px;
 
 }
 
+/* ---------------- Progress ---------------- */
 
+.stProgress>div>div{
 
-/* ---------------- INFO BOX ---------------- */
+background:
 
-[data-testid="stInfo"]{
-
-border-radius:15px;
-
-}
-
-
-
-/* ---------------- ERROR BOX ---------------- */
-
-[data-testid="stAlert"]{
-
-border-radius:15px;
+linear-gradient(90deg,#6366F1,#06B6D4);
 
 }
 
+/* ---------------- Animations ---------------- */
 
+@keyframes fadeUp{
 
-/* ---------------- EXPANDER ---------------- */
+from{
 
-.streamlit-expanderHeader{
+opacity:0;
 
-font-size:18px;
-
-font-weight:700;
-
-color:white;
+transform:translateY(15px);
 
 }
 
+to{
 
+opacity:1;
 
-/* ---------------- CAPTION ---------------- */
+transform:translateY(0);
 
-.stCaption{
-
-color:#CBD5E1;
+}
 
 }
 
@@ -589,109 +475,89 @@ color:#CBD5E1;
 def apply_theme() -> None:
     """Apply the ExamCraft visual system to the current Streamlit page."""
     st.markdown(APP_CSS, unsafe_allow_html=True)
+def render_page_header():
+    """Render the application header."""
 
+    st.markdown("""
+    <div style="padding:25px 0 10px 0;">
+        <p class="ec-eyebrow">AI Powered Assessment Platform</p>
+        <h1 class="ec-title">📘 ExamCraft AI</h1>
+        <p class="ec-subtitle">
+            Upload your study material and instantly generate
+            AI-powered question papers and answer keys.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
 def render_sidebar(active_page: str = "Create Paper") -> str:
+    """Render the premium SaaS sidebar."""
+
+    pages = {
+        "🏠 Dashboard": "Dashboard",
+        "📝 Create Paper": "Create Paper",
+        "📚 Question Library": "Question Library",
+        "📊 Analytics": "Analytics",
+        "⚙️ Settings": "Settings",
+    }
+
+    default_index = list(pages.values()).index(active_page) if active_page in pages.values() else 1
 
     with st.sidebar:
 
-        st.markdown("# 📘 ExamCraft AI")
-
         st.markdown(
-            "<p style='color:#94A3B8;'>AI Powered Question Paper Generator</p>",
+            """
+            <div style="text-align:center;padding:8px 0 18px 0;">
+                <h1 style="margin-bottom:0;color:white;">
+                    📘 ExamCraft AI
+                </h1>
+                <p style="margin-top:6px;color:#94A3B8;">
+                    AI Assessment Platform
+                </p>
+            </div>
+            """,
             unsafe_allow_html=True,
         )
 
-        st.divider()
-
-        page = st.radio(
-            "",
-            [
-                "📄 Create Paper",
-                "📚 Question Library",
-                "📊 Analytics",
-                "⚙ Settings",
-            ],
-            index=0,
+        selected = st.radio(
+            "Navigation",
+            list(pages.keys()),
+            index=default_index,
+            label_visibility="collapsed",
         )
 
         st.divider()
 
+        st.markdown("##### 🚀 AI Status")
+
         if settings.has_gemini_api_key:
-
             st.success("🟢 Gemini Connected")
-
         else:
-
             st.warning("🟡 Gemini API Required")
 
+        st.markdown("##### ℹ️ Application")
+
         st.caption(f"Version {settings.app_version}")
+        st.caption("Production Preview")
 
-    return page.replace("📄 ","").replace("📚 ","").replace("📊 ","").replace("⚙ ","")
+        st.divider()
 
+        st.markdown(
+            """
+            <div style="font-size:13px;color:#94A3B8;">
+            Built with ❤️ using
+            <br>
+            Streamlit • Gemini AI
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-def render_page_header():
-    st.success(
-    "✨ Upload your study material and let AI generate professional question papers, answer keys, PDF and DOCX exports in seconds."
-)
-
-    st.markdown(
-        "<div class='ec-eyebrow'>AI Examination Generator</div>",
-        unsafe_allow_html=True,
-    )
-
-    st.markdown(
-        "<div class='ec-title'>Create Professional Question Papers</div>",
-        unsafe_allow_html=True,
-    )
-
-    st.markdown(
-        """
-<div class='ec-subtitle'>
-
-Upload your notes, textbook or study material and let
-<strong>ExamCraft AI</strong> automatically generate
-
-• Question Papers
-
-• Answer Keys
-
-• PDF & DOCX Exports
-
-within seconds.
-
-</div>
-""",
-        unsafe_allow_html=True,
-    )
-
-    st.write("")
-
-
-def render_upload_panel():
-
-    st.markdown("<div class='ec-panel'>", unsafe_allow_html=True)
-
-    st.subheader("📂 Upload Study Material")
-
-    st.write(
-        "Supported formats: **PDF • DOCX • TXT**"
-    )
-
-    uploaded_file = st.file_uploader(
-        "",
-        type=list(settings.supported_extensions),
-        label_visibility="collapsed",
-    )
-
-    st.markdown("</div>", unsafe_allow_html=True)
-
-    return uploaded_file
-
+    return pages[selected]
 
 def render_document_summary(document: ProcessedDocument, uploaded: UploadedDocument | None = None) -> None:
     """Render extracted-document statistics."""
-    st.markdown("### Source profile")
+    st.subheader("📄 Document Summary")
+    st.caption("Overview of the uploaded study material.")
     columns = st.columns(4)
     metrics = (
         ("Words", f"{document.stats.word_count:,}"),
@@ -702,6 +568,29 @@ def render_document_summary(document: ProcessedDocument, uploaded: UploadedDocum
     for column, (label, value) in zip(columns, metrics):
         column.metric(label, value)
 
+def render_upload_panel():
+    """Render the upload section."""
+
+    st.markdown("<div class='ec-panel'>", unsafe_allow_html=True)
+
+    st.subheader("📂 Upload Study Material")
+
+    st.caption(
+        "Upload your PDF, DOCX or TXT file to generate an AI-powered examination paper."
+    )
+
+    uploaded_file = st.file_uploader(
+        "Supported formats: PDF • DOCX • TXT",
+        type=list(settings.supported_extensions),
+    )
+
+    st.info(
+        f"Maximum Upload Size: {settings.max_upload_size_mb} MB"
+    )
+
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    return uploaded_file
 
 def render_settings_panel() -> GenerationRequest:
 
