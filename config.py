@@ -12,7 +12,6 @@ from dotenv import load_dotenv
 PROJECT_ROOT = Path(__file__).resolve().parent
 load_dotenv(PROJECT_ROOT / ".env")
 
-
 @dataclass(frozen=True, slots=True)
 class Settings:
     """Immutable application settings loaded from environment variables."""
@@ -21,6 +20,14 @@ class Settings:
     app_version: str = os.getenv("APP_VERSION", "0.1.0")
     gemini_api_key: str = os.getenv("GOOGLE_API_KEY", "")
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    supabase_url: str = os.getenv("SUPABASE_URL", "")
+    supabase_key: str = os.getenv("SUPABASE_ANON_KEY", "")
+
+    max_upload_size_mb: int = int(os.getenv("MAX_UPLOAD_SIZE_MB", "25"))
+    upload_dir: Path = PROJECT_ROOT / "uploads"
+    output_dir: Path = PROJECT_ROOT / "outputs"
+    assets_dir: Path = PROJECT_ROOT / "assets"
+    supported_extensions: tuple[str, ...] = ("pdf", "docx", "txt")
     max_upload_size_mb: int = int(os.getenv("MAX_UPLOAD_SIZE_MB", "25"))
     upload_dir: Path = PROJECT_ROOT / "uploads"
     output_dir: Path = PROJECT_ROOT / "outputs"

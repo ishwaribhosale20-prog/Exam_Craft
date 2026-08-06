@@ -7,10 +7,11 @@ from pathlib import Path
 from typing import Any
 
 import streamlit as st
-
+from ui_auth import auth_page
 from ai_engine import AIEngine, AIEngineError
 from answer_generator import AnswerKey, generate_answer_key
 from config import settings
+from database.paper_db import save_paper
 from data_loader import UploadValidationError, save_uploaded_file
 from document_processor import DocumentProcessingError, ProcessedDocument, process_document
 from question_generator import QuestionGenerationError, QuestionPaper, generate_question_paper
@@ -25,6 +26,7 @@ from ui import (
     render_answer_key,
     render_document_summary,
     render_export_controls,
+    render_footer,
     render_generation_action,
     render_page_header,
     render_progress,
@@ -41,7 +43,7 @@ LOGGER = get_logger(__name__)
 
 st.set_page_config(
     page_title="ExamCraft AI",
-    page_icon="EC",
+    page_icon="📘",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -98,6 +100,7 @@ def _generate_paper(request: Any) -> None:
             render_progress("Generating answer guidance", 0.68)
             answer_key = generate_answer_key(paper, AIEngine())
             render_progress("Preparing export files", 0.9)
+
             metadata = {
                 "subject": request.subject,
                 "chapter": request.chapter,
@@ -105,17 +108,30 @@ def _generate_paper(request: Any) -> None:
                 "duration_minutes": request.duration_minutes,
                 "total_marks": paper.total_marks,
             }
+
             output_dir = settings.output_dir
+
             files = [
                 ("Question paper PDF", export_question_paper_pdf(paper, metadata, output_dir)),
                 ("Answer key PDF", export_answer_key_pdf(answer_key, metadata, output_dir)),
                 ("Question paper DOCX", export_question_paper_docx(paper, metadata, output_dir)),
                 ("Answer key DOCX", export_answer_key_docx(answer_key, metadata, output_dir)),
             ]
+
+        try:
+            save_paper(
+                st.session_state.user,
+                request,
+                paper,
+            )
+        except Exception as e:
+            st.warning(f"Paper generated, but couldn't save to database: {e}")
+
         st.session_state.question_paper = paper
         st.session_state.answer_key = answer_key
         st.session_state.export_files = files
         st.session_state.generation_error = None
+
     except (AIEngineError, QuestionGenerationError, OSError) as error:
         LOGGER.exception("Paper generation failed")
         st.session_state.generation_error = str(error)
@@ -148,6 +164,7 @@ def _render_create_page() -> None:
         render_answer_key(answer_key)
     if st.session_state.export_files:
         render_export_controls(st.session_state.export_files)
+    
 
 
 def _render_secondary_page(page: str) -> None:
@@ -159,14 +176,35 @@ def _render_secondary_page(page: str) -> None:
 
 def main() -> None:
     """Run the Streamlit application."""
+
     _init_state()
+
     apply_theme()
+
+
+    # Show login page if user is not authenticated
+    if not st.session_state.logged_in:
+        auth_page()
+        return
+
+    # Sidebar after login
+    
+    st.sidebar.success("🟢 Logged In")
+    st.sidebar.write(f"👤 {st.session_state.user}")
+
+    if st.sidebar.button("🚪 Logout"):
+        st.session_state.logged_in = False
+        st.session_state.user = None
+        st.rerun()
+
     page = render_sidebar()
+
     if page == "Create Paper":
         _render_create_page()
     else:
         _render_secondary_page(page)
-
+    render_footer()
 
 if __name__ == "__main__":
+
     main()

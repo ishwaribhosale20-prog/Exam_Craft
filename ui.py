@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Any
 
 import streamlit as st
 
@@ -12,34 +10,28 @@ from answer_generator import AnswerKey
 from config import settings
 from data_loader import UploadedDocument
 from document_processor import ProcessedDocument
-from prompts import BLOOM_LEVELS, DIFFICULTY_LEVELS, QUESTION_TYPES, GenerationRequest
+from prompts import (
+    BLOOM_LEVELS,
+    DIFFICULTY_LEVELS,
+    QUESTION_TYPES,
+    GenerationRequest,
+)
 from question_generator import QuestionPaper
-from utils import format_file_size, format_reading_time
+from utils import (
+    format_file_size,
+    format_reading_time,
+)
+
+# ==========================================================
+# Premium Light Theme
+# ==========================================================
 
 APP_CSS = """
 <style>
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+/* ---------- Fonts ---------- */
 
-:root{
-
---primary:#6366F1;
---primary-hover:#4F46E5;
---secondary:#06B6D4;
---success:#10B981;
---warning:#F59E0B;
---danger:#EF4444;
-
---bg:#07111F;
---bg2:#0F172A;
---card:rgba(255,255,255,.07);
---glass:rgba(255,255,255,.06);
---border:rgba(255,255,255,.10);
-
---text:#F8FAFC;
---muted:#CBD5E1;
-
-}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 html,
 body,
@@ -47,50 +39,235 @@ body,
 
 font-family:'Inter',sans-serif;
 
-color:var(--text);
-
 }
 
-/* ---------------- App Background ---------------- */
+/* ---------- Background ---------- */
 
 .stApp{
 
 background:
-
-radial-gradient(circle at top left,
-rgba(99,102,241,.20),
-transparent 28%),
-
-radial-gradient(circle at bottom right,
-rgba(6,182,212,.15),
-transparent 32%),
-
 linear-gradient(
-135deg,
-#07111F,
-#0F172A,
-#111827
+180deg,
+#FFFDF6 0%,
+#FFF8E7 45%,
+#FFFFFF 100%
 );
+
+color:#1E293B;
 
 }
 
-/* ---------------- Sidebar ---------------- */
+/* ---------- Sidebar ---------- */
 
 [data-testid="stSidebar"]{
 
-background:#091320;
+background:#FFF8E7;
 
-border-right:1px solid rgba(255,255,255,.08);
+border-right:1px solid #ECECEC;
 
 }
 
 [data-testid="stSidebar"] *{
 
-color:white;
+color:#1E293B;
 
 }
 
-/* ---------------- Scrollbar ---------------- */
+/* ---------- Main Container ---------- */
+
+.block-container{
+
+padding-top:2rem;
+padding-bottom:2rem;
+max-width:1200px;
+
+}
+
+/* ---------- Panels ---------- */
+
+.ec-panel{
+
+background:white;
+
+border-radius:22px;
+
+padding:30px;
+
+border:1px solid #ECECEC;
+
+box-shadow:
+0 10px 30px rgba(15,23,42,.06);
+
+margin-bottom:25px;
+
+}
+
+/* ---------- Hero ---------- */
+
+.ec-eyebrow{
+
+font-size:13px;
+
+font-weight:700;
+
+letter-spacing:2px;
+
+text-transform:uppercase;
+
+color:#6366F1;
+
+margin-bottom:10px;
+
+}
+
+.ec-title{
+
+font-size:48px;
+
+font-weight:800;
+
+line-height:1.15;
+
+color:#1E293B;
+
+margin-bottom:15px;
+
+}
+
+.ec-subtitle{
+
+font-size:18px;
+
+line-height:1.8;
+
+color:#64748B;
+
+max-width:850px;
+
+}
+
+/* ---------- Upload ---------- */
+
+[data-testid="stFileUploader"]{
+
+background:#FFFDF7;
+
+border:2px dashed #6366F1;
+
+border-radius:18px;
+
+padding:20px;
+
+}
+
+/* ---------- Inputs ---------- */
+
+.stTextInput input,
+.stNumberInput input{
+
+background:white !important;
+
+color:#1E293B !important;
+
+border-radius:12px !important;
+
+border:1px solid #D6D6D6 !important;
+
+}
+
+div[data-baseweb="select"]{
+
+background:white !important;
+
+border-radius:12px;
+
+border:1px solid #D6D6D6;
+
+}
+
+/* ---------- Buttons ---------- */
+
+.stButton>button{
+
+width:100%;
+
+height:55px;
+
+border:none;
+
+border-radius:14px;
+
+font-weight:700;
+
+font-size:16px;
+
+background:linear-gradient(
+135deg,
+#6366F1,
+#4F46E5
+);
+
+color:white;
+
+transition:.25s;
+
+}
+
+.stButton>button:hover{
+
+transform:translateY(-2px);
+
+box-shadow:
+0 10px 20px rgba(99,102,241,.25);
+
+}
+
+/* ---------- Download ---------- */
+
+.stDownloadButton>button{
+
+width:100%;
+
+height:48px;
+
+border:none;
+
+border-radius:12px;
+
+background:#10B981;
+
+color:white;
+
+font-weight:700;
+
+}
+
+/* ---------- Metrics ---------- */
+
+[data-testid="metric-container"]{
+
+background:white;
+
+border:1px solid #ECECEC;
+
+border-radius:18px;
+
+padding:18px;
+
+box-shadow:
+0 8px 20px rgba(15,23,42,.05);
+
+}
+
+/* ---------- Progress ---------- */
+
+.stProgress>div>div{
+
+background:#6366F1;
+
+}
+
+/* ---------- Scrollbar ---------- */
 
 ::-webkit-scrollbar{
 
@@ -106,391 +283,53 @@ border-radius:999px;
 
 }
 
-/* ---------------- Headings ---------------- */
-
-.ec-eyebrow{
-
-font-size:13px;
-
-letter-spacing:2px;
-
-font-weight:700;
-
-color:#60A5FA;
-
-text-transform:uppercase;
-
-}
-
-.ec-title{
-
-font-size:54px;
-
-font-weight:800;
-
-margin:10px 0;
-
-line-height:1.1;
-
-color:white;
-
-}
-
-.ec-subtitle{
-
-font-size:18px;
-
-max-width:900px;
-
-line-height:1.8;
-
-color:#CBD5E1;
-
-}
-
-/* ---------------- Glass Panel ---------------- */
-
-.ec-panel{
-
-background:rgba(255,255,255,.07);
-
-backdrop-filter:blur(24px);
-
-border-radius:24px;
-
-padding:30px;
-
-border:1px solid rgba(255,255,255,.08);
-
-box-shadow:
-
-0 15px 40px rgba(0,0,0,.35);
-
-margin-bottom:22px;
-
-transition:.35s;
-
-animation:fadeUp .5s ease;
-
-}
-
-.ec-panel:hover{
-
-transform:translateY(-5px);
-
-box-shadow:
-
-0 25px 55px rgba(0,0,0,.45);
-
-}
-
-/* ---------------- Upload ---------------- */
-
-[data-testid="stFileUploader"]{
-
-background:rgba(255,255,255,.04);
-
-border:2px dashed var(--primary);
-
-border-radius:20px;
-
-padding:25px;
-
-transition:.35s;
-
-}
-
-[data-testid="stFileUploader"]:hover{
-
-border-color:#06B6D4;
-
-background:rgba(255,255,255,.07);
-
-}
-
-/* ---------------- Inputs ---------------- */
-
-.stTextInput input,
-.stNumberInput input{
-
-background:white !important;
-
-color:#111827 !important;
-
-border-radius:14px !important;
-
-padding:12px !important;
-
-border:none !important;
-
-font-weight:500;
-
-}
-
-div[data-baseweb="select"]{
-
-background:white !important;
-
-border-radius:14px !important;
-
-}
-
-div[data-baseweb="select"] *{
-
-color:black !important;
-
-}
-
-/* ---------------- Buttons ---------------- */
-
-.stButton>button{
-
-width:100%;
-
-height:58px;
-
-border:none;
-
-border-radius:16px;
-
-font-size:17px;
-
-font-weight:700;
-
-background:linear-gradient(135deg,#6366F1,#8B5CF6);
-
-color:white;
-
-transition:.35s;
-
-box-shadow:
-
-0 12px 30px rgba(99,102,241,.35);
-
-}
-
-.stButton>button:hover{
-
-transform:translateY(-4px);
-
-box-shadow:
-
-0 20px 45px rgba(99,102,241,.45);
-
-}
-
-.stDownloadButton>button{
-
-width:100%;
-
-height:50px;
-
-border:none;
-
-border-radius:14px;
-
-font-weight:700;
-
-background:linear-gradient(135deg,#14B8A6,#06B6D4);
-
-color:white;
-
-}
-
-/* ---------------- Metrics ---------------- */
-
-[data-testid="metric-container"]{
-
-background:rgba(255,255,255,.06);
-
-padding:20px;
-
-border-radius:20px;
-
-border:1px solid rgba(255,255,255,.08);
-
-transition:.3s;
-
-box-shadow:
-
-0 8px 24px rgba(0,0,0,.25);
-
-}
-
-[data-testid="metric-container"]:hover{
-
-transform:translateY(-5px);
-
-background:rgba(255,255,255,.10);
-
-}
-
-[data-testid="metric-container"] label{
-
-color:#CBD5E1 !important;
-
-font-weight:600;
-
-}
-
-[data-testid="stMetricValue"]{
-
-font-size:34px;
-
-font-weight:800;
-
-}
-
-/* ---------------- Question Card ---------------- */
-
-.ec-question{
-
-background:rgba(255,255,255,.06);
-
-border-left:5px solid #6366F1;
-
-padding:24px;
-
-margin:18px 0;
-
-border-radius:18px;
-
-transition:.3s;
-
-box-shadow:
-
-0 10px 25px rgba(0,0,0,.22);
-
-animation:fadeUp .45s ease;
-
-}
-
-.ec-question:hover{
-
-transform:translateY(-4px);
-
-border-left-color:#06B6D4;
-
-}
-
-.ec-tag{
-
-display:inline-block;
-
-padding:6px 14px;
-
-border-radius:999px;
-
-background:linear-gradient(135deg,#6366F1,#8B5CF6);
-
-font-size:12px;
-
-font-weight:700;
-
-color:white;
-
-margin-bottom:12px;
-
-}
-
-/* ---------------- Answer Card ---------------- */
-
-.ec-answer{
-
-background:rgba(255,255,255,.05);
-
-border-left:5px solid #10B981;
-
-padding:22px;
-
-border-radius:18px;
-
-margin:18px 0;
-
-animation:fadeUp .45s ease;
-
-}
-
-/* ---------------- Export ---------------- */
-
-.ec-export{
-
-background:rgba(255,255,255,.06);
-
-padding:24px;
-
-border-radius:18px;
-
-border:1px solid rgba(255,255,255,.08);
-
-margin-top:20px;
-
-}
-
-/* ---------------- Alerts ---------------- */
-
-[data-testid="stAlert"],
-[data-testid="stInfo"],
-[data-testid="stSuccess"]{
-
-border-radius:16px;
-
-}
-
-/* ---------------- Progress ---------------- */
-
-.stProgress>div>div{
-
-background:
-
-linear-gradient(90deg,#6366F1,#06B6D4);
-
-}
-
-/* ---------------- Animations ---------------- */
-
-@keyframes fadeUp{
-
-from{
-
-opacity:0;
-
-transform:translateY(15px);
-
-}
-
-to{
-
-opacity:1;
-
-transform:translateY(0);
-
-}
-
-}
-
 </style>
 """
 
-def apply_theme() -> None:
-    """Apply the ExamCraft visual system to the current Streamlit page."""
-    st.markdown(APP_CSS, unsafe_allow_html=True)
-def render_page_header():
-    """Render the application header."""
+# ==========================================================
+# Theme
+# ==========================================================
 
-    st.markdown("""
-    <div style="padding:25px 0 10px 0;">
-        <p class="ec-eyebrow">AI Powered Assessment Platform</p>
-        <h1 class="ec-title">📘 ExamCraft AI</h1>
-        <p class="ec-subtitle">
-            Upload your study material and instantly generate
-            AI-powered question papers and answer keys.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+def apply_theme() -> None:
+    """Apply ExamCraft light theme."""
+    st.markdown(APP_CSS, unsafe_allow_html=True)
+
+
+# ==========================================================
+# Hero Header
+# ==========================================================
+
+def render_page_header() -> None:
+    """Top hero section."""
+
+    st.markdown(
+        """
+<div class="ec-panel">
+
+<div class="ec-eyebrow">
+AI Assessment Platform
+</div>
+
+<div class="ec-title">
+Create Professional Question Papers with AI
+</div>
+
+<div class="ec-subtitle">
+Upload your study material and let ExamCraft AI generate professional
+question papers, answer keys and export-ready PDF/DOCX files in seconds.
+</div>
+
+</div>
+""",
+        unsafe_allow_html=True,
+    )
+
+
+# ==========================================================
+# Sidebar
+# ==========================================================
 
 def render_sidebar(active_page: str = "Create Paper") -> str:
-    """Render the premium SaaS sidebar."""
 
     pages = {
         "🏠 Dashboard": "Dashboard",
@@ -500,87 +339,57 @@ def render_sidebar(active_page: str = "Create Paper") -> str:
         "⚙️ Settings": "Settings",
     }
 
-    default_index = list(pages.values()).index(active_page) if active_page in pages.values() else 1
+    index = (
+        list(pages.values()).index(active_page)
+        if active_page in pages.values()
+        else 1
+    )
 
     with st.sidebar:
 
-        st.markdown(
-            """
-            <div style="text-align:center;padding:8px 0 18px 0;">
-                <h1 style="margin-bottom:0;color:white;">
-                    📘 ExamCraft AI
-                </h1>
-                <p style="margin-top:6px;color:#94A3B8;">
-                    AI Assessment Platform
-                </p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        st.markdown("## 📘 ExamCraft AI")
+
+        st.caption("AI Assessment Platform")
 
         selected = st.radio(
-            "Navigation",
+            "",
             list(pages.keys()),
-            index=default_index,
+            index=index,
             label_visibility="collapsed",
         )
 
         st.divider()
 
-        st.markdown("##### 🚀 AI Status")
+        st.subheader("AI Status")
 
         if settings.has_gemini_api_key:
             st.success("🟢 Gemini Connected")
         else:
             st.warning("🟡 Gemini API Required")
 
-        st.markdown("##### ℹ️ Application")
-
-        st.caption(f"Version {settings.app_version}")
-        st.caption("Production Preview")
-
         st.divider()
 
-        st.markdown(
-            """
-            <div style="font-size:13px;color:#94A3B8;">
-            Built with ❤️ using
-            <br>
-            Streamlit • Gemini AI
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        st.caption(f"Version {settings.app_version}")
+        st.caption("Production Edition")
 
     return pages[selected]
-
-def render_document_summary(document: ProcessedDocument, uploaded: UploadedDocument | None = None) -> None:
-    """Render extracted-document statistics."""
-    st.subheader("📄 Document Summary")
-    st.caption("Overview of the uploaded study material.")
-    columns = st.columns(4)
-    metrics = (
-        ("Words", f"{document.stats.word_count:,}"),
-        ("Pages", f"{document.stats.page_count:,}"),
-        ("Reading time", format_reading_time(document.stats.estimated_reading_minutes)),
-        ("File size", format_file_size(uploaded.size_bytes) if uploaded else "Ready"),
-    )
-    for column, (label, value) in zip(columns, metrics):
-        column.metric(label, value)
+# ==========================================================
+# Upload Panel
+# ==========================================================
 
 def render_upload_panel():
-    """Render the upload section."""
+    """Render upload section."""
 
     st.markdown("<div class='ec-panel'>", unsafe_allow_html=True)
 
     st.subheader("📂 Upload Study Material")
 
     st.caption(
-        "Upload your PDF, DOCX or TXT file to generate an AI-powered examination paper."
+        "Upload a PDF, DOCX or TXT document to generate a professional examination paper."
     )
 
     uploaded_file = st.file_uploader(
-        "Supported formats: PDF • DOCX • TXT",
+        "Choose File",
         type=list(settings.supported_extensions),
     )
 
@@ -592,19 +401,84 @@ def render_upload_panel():
 
     return uploaded_file
 
-def render_settings_panel() -> GenerationRequest:
+
+# ==========================================================
+# Document Summary
+# ==========================================================
+
+def render_document_summary(
+    document: ProcessedDocument,
+    uploaded: UploadedDocument | None = None,
+) -> None:
+    """Display uploaded document statistics."""
 
     st.markdown("<div class='ec-panel'>", unsafe_allow_html=True)
 
-    st.subheader("⚙️ Assessment Settings")
+    st.subheader("📄 Document Summary")
+
+    st.caption(
+        "Overview of the uploaded study material."
+    )
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric(
+        "Words",
+        f"{document.stats.word_count:,}",
+    )
+
+    col2.metric(
+        "Pages",
+        f"{document.stats.page_count:,}",
+    )
+
+    col3.metric(
+        "Reading Time",
+        format_reading_time(
+            document.stats.estimated_reading_minutes
+        ),
+    )
+
+    col4.metric(
+        "File Size",
+        format_file_size(uploaded.size_bytes)
+        if uploaded
+        else "Ready",
+    )
+
+    st.markdown("</div>", unsafe_allow_html=True)
+
+
+# ==========================================================
+# Assessment Settings
+# ==========================================================
+
+def render_settings_panel() -> GenerationRequest:
+    """Render assessment configuration."""
+
+    st.markdown("<div class='ec-panel'>", unsafe_allow_html=True)
+
+    st.subheader("⚙ Assessment Settings")
+
+    st.caption(
+        "Customize the examination paper before generation."
+    )
+
+    st.divider()
 
     col1, col2, col3 = st.columns(3)
 
-    subject = col1.text_input("📘 Subject")
+    subject = col1.text_input(
+        "📘 Subject"
+    )
 
-    chapter = col2.text_input("📖 Chapter")
+    chapter = col2.text_input(
+        "📖 Chapter"
+    )
 
-    grade = col3.text_input("🎓 Grade/Class")
+    grade = col3.text_input(
+        "🎓 Grade / Class"
+    )
 
     st.divider()
 
@@ -631,6 +505,8 @@ def render_settings_panel() -> GenerationRequest:
         value=60,
     )
 
+    st.divider()
+
     question_types = tuple(
         st.multiselect(
             "Question Types",
@@ -640,7 +516,7 @@ def render_settings_panel() -> GenerationRequest:
     )
 
     difficulty = st.selectbox(
-        "Difficulty",
+        "Difficulty Level",
         DIFFICULTY_LEVELS,
     )
 
@@ -648,7 +524,10 @@ def render_settings_panel() -> GenerationRequest:
         st.multiselect(
             "Bloom's Taxonomy",
             BLOOM_LEVELS,
-            default=["Understand", "Apply"],
+            default=[
+                "Understand",
+                "Apply",
+            ],
         )
     )
 
@@ -658,7 +537,8 @@ def render_settings_panel() -> GenerationRequest:
         question_types=question_types,
         question_count=int(question_count),
         marks_per_question=int(marks_per_question),
-        total_marks=int(question_count) * int(marks_per_question),
+        total_marks=int(question_count)
+        * int(marks_per_question),
         duration_minutes=int(duration_minutes),
         subject=subject,
         chapter=chapter,
@@ -668,9 +548,14 @@ def render_settings_panel() -> GenerationRequest:
     )
 
 
-def render_generation_action(on_generate):
+# ==========================================================
+# Generate Button
+# ==========================================================
 
-    st.write("")
+def render_generation_action(
+    on_generate,
+) -> None:
+    """Render Generate button."""
 
     st.button(
         "🚀 Generate Question Paper",
@@ -679,33 +564,87 @@ def render_generation_action(on_generate):
         on_click=on_generate,
     )
 
-def render_progress(label: str, progress: float) -> None:
-    """Render a labeled progress state during long-running workflows."""
-    st.markdown(f"<span class='ec-status'>{label}</span>", unsafe_allow_html=True)
-    st.progress(max(0.0, min(progress, 1.0)))
 
+# ==========================================================
+# Progress
+# ==========================================================
 
-def render_question_paper(paper: QuestionPaper):
+def render_progress(
+    label: str,
+    progress: float,
+) -> None:
+    """Render progress indicator."""
+
+    st.write(f"**{label}**")
+
+    st.progress(
+        max(
+            0.0,
+            min(progress, 1.0),
+        )
+    )
+# ==========================================================
+# Question Paper
+# ==========================================================
+
+def render_question_paper(
+    paper: QuestionPaper,
+) ->None:
+    """Render generated question paper."""
 
     st.markdown("## 📄 Generated Question Paper")
 
     st.caption(
-        f"Questions: **{len(paper.questions)}** | Total Marks: **{paper.total_marks}**"
+        f"{len(paper.questions)} Questions • Total Marks: {paper.total_marks}"
     )
 
     for question in paper.questions:
 
         st.markdown(
             f"""
-<div class="ec-question">
+<div class="ec-panel">
 
-<div class="ec-tag">
-{question['type']} • {question['difficulty']} • {question['marks']} Marks
+<div style="
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:15px;
+flex-wrap:wrap;
+">
+
+<div style="
+background:#EEF2FF;
+color:#4338CA;
+padding:6px 14px;
+border-radius:999px;
+font-size:13px;
+font-weight:700;
+">
+
+{question["type"]}
+
 </div>
 
-<strong>
-Q{question['number']}. {question['question']}
-</strong>
+<div style="
+color:#64748B;
+font-size:14px;
+font-weight:600;
+">
+
+{question["difficulty"]} • {question["marks"]} Marks
+
+</div>
+
+</div>
+
+<h4 style="
+color:#1E293B;
+margin-bottom:18px;
+">
+
+Q{question["number"]}. {question["question"]}
+
+</h4>
 
 </div>
 """,
@@ -716,37 +655,19 @@ Q{question['number']}. {question['question']}
 
             for i, option in enumerate(question["options"]):
 
-                st.write(f"**{chr(65+i)}.** {option}")
-def render_export_controls(files):
+                st.write(
+                    f"**{chr(65+i)}.** {option}"
+                )
 
-    st.markdown(
-        """
-<div class="ec-export">
 
-## 📥 Export Files
+# ==========================================================
+# Answer Key
+# ==========================================================
 
-Download your generated paper in your preferred format.
-
-</div>
-""",
-        unsafe_allow_html=True,
-    )
-
-    cols = st.columns(len(files))
-
-    for col, (label, file_path) in zip(cols, files):
-
-        path = Path(file_path)
-
-        if path.exists():
-
-            col.download_button(
-                label=f"⬇ {label}",
-                data=path.read_bytes(),
-                file_name=path.name,
-                use_container_width=True,
-            )
-def render_answer_key(answer_key: AnswerKey):
+def render_answer_key(
+    answer_key: AnswerKey,
+)->None:
+    """Render answer key."""
 
     st.markdown("## ✅ Answer Key")
 
@@ -759,25 +680,131 @@ def render_answer_key(answer_key: AnswerKey):
 
             st.markdown(
                 f"""
-<div class="ec-answer">
+<div class="ec-panel">
 
-### Question {answer.number}
+<h4 style="color:#1E293B;">
 
-**Correct Answer**
+Question {answer.number}
+
+</h4>
+
+<p>
+
+<b>Correct Answer</b>
+
+</p>
+
+<p style="
+color:#059669;
+font-weight:600;
+">
 
 {answer.correct_answer}
 
-**Explanation**
+</p>
+
+<hr>
+
+<p>
+
+<b>Explanation</b>
+
+</p>
+
+<p style="
+color:#475569;
+">
 
 {answer.explanation}
+
+</p>
 
 </div>
 """,
                 unsafe_allow_html=True,
             )
 
-            st.markdown("**Marking Points**")
+            if answer.marking_points:
 
-            for point in answer.marking_points:
+                st.markdown("**Marking Points**")
 
-                st.write("✔", point)
+                for point in answer.marking_points:
+
+                    st.write("✔", point)
+
+
+# ==========================================================
+# Export Controls
+# ==========================================================
+
+def render_export_controls(
+    files,
+)->None:
+    """Render export download buttons."""
+
+    st.markdown("## 📥 Export Files")
+
+    st.caption(
+        "Download your generated files."
+    )
+
+    cols = st.columns(len(files))
+
+    for col, (label, file_path) in zip(cols, files):
+
+        path = Path(file_path)
+
+        if path.exists():
+
+            with col:
+
+                st.download_button(
+                    label=f"⬇ {label}",
+                    data=path.read_bytes(),
+                    file_name=path.name,
+                    use_container_width=True,
+                )
+
+
+# ==========================================================
+# Footer
+# ==========================================================
+
+def render_footer()->None:
+    """Application footer."""
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    st.markdown(
+        """
+<div style="
+text-align:center;
+padding:25px;
+color:#64748B;
+font-size:14px;
+">
+
+<hr style="border:1px solid #E5E7EB;">
+
+<p>
+
+📘 <b>ExamCraft AI</b>
+
+</p>
+
+<p>
+
+Generate Professional AI Question Papers in Seconds
+
+</p>
+
+<p>
+
+Built with ❤️ using Streamlit & Google Gemini
+
+</p>
+
+</div>
+""",
+        unsafe_allow_html=True,
+    )
