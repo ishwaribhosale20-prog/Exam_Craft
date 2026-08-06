@@ -52,6 +52,9 @@ st.set_page_config(
 def _init_state() -> None:
     """Initialize session state keys used by the application workflow."""
     defaults: dict[str, Any] = {
+        "logged_in": False,
+        "user": None,
+
         "uploaded_signature": None,
         "uploaded_document": None,
         "processed_document": None,
@@ -187,7 +190,7 @@ def main() -> None:
 
 
     # Show login page if user is not authenticated
-    if not st.session_state.logged_in:
+    if not st.session_state.get("logged_in", False):
         auth_page()
         return
 
