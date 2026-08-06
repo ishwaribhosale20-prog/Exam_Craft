@@ -276,12 +276,13 @@ https://github.com/ishwaribhosale20-prog
 
 LinkedIn
 
-(Add your LinkedIn URL)
+https://www.linkedin.com/in/ishwaribhosale?utm_source=share_via&utm_content=profile&utm_medium=member_android
+
+
 
 Portfolio
 
-(Add your Portfolio URL)
-
+https://ishwaribhosale.tiiny.site/
 ---
 
 # ⭐ Support
