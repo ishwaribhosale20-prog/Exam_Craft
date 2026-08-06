@@ -1,126 +1,295 @@
-# ExamCraft AI
+# 📘 ExamCraft AI
 
-ExamCraft AI is a Streamlit application that turns uploaded study material into structured, classroom-ready question papers with Gemini-powered generation, answer keys, quality checks, and PDF/DOCX exports.
+> **AI-Powered Question Paper Generator using Google Gemini, Streamlit & Supabase**
 
-## Features
+ExamCraft AI is an intelligent web application that automatically generates high-quality question papers and answer keys from uploaded study material using Google's Gemini AI. It supports multiple document formats, user authentication, cloud deployment, and export to PDF/DOCX.
 
-- PDF, DOCX, and TXT document upload
-- Grounded question generation using Google Gemini
-- Multiple Choice, Fill in the Blanks, True/False, Very Short Answer, Short Answer, Long Answer, Case Study, and HOTS questions
-- Easy, Medium, Hard, and Mixed difficulty modes
-- Bloom's Taxonomy controls
-- Automatic answer keys, explanations, model answers, and marking points
-- Duplicate-question and marks-consistency checks
-- PDF and DOCX exports for papers and answer keys
-- Document statistics and generation distributions
-- Premium dark Streamlit interface with responsive layouts
+🌐 **Live Demo:** https://examcraft-ai123.streamlit.app/
 
-## Requirements
+---
 
-- Python 3.12 or newer
-- A Google Gemini API key
-- Windows PowerShell, macOS/Linux shell, or an equivalent terminal
+# ✨ Features
 
-Python 3.14.3 and Streamlit 1.58.0 have been validated for this project.
+- 🤖 AI-powered Question Paper Generation
+- 📝 AI-generated Answer Key with Explanations
+- 📄 Upload PDF, DOCX and TXT study material
+- 🔐 Secure User Authentication (Supabase)
+- ☁️ Cloud Database Integration
+- 📑 Export Question Papers to PDF
+- 📘 Export Question Papers to DOCX
+- 📖 Export Answer Keys to PDF
+- 📕 Export Answer Keys to DOCX
+- 📊 Document Analysis
+- 🎨 Modern Streamlit Interface
+- 🌙 Clean Professional UI
+- 👤 Multi-user Support
+- ⚡ Powered by Google Gemini 2.5 Flash
 
-## Installation
+---
 
-From the project root:
+# 🚀 Live Demo
 
-```powershell
-py -m pip install -r requirements.txt
+### 🌐 Application
+
+https://examcraft-ai123.streamlit.app/
+
+### 💻 GitHub Repository
+
+https://github.com/ishwaribhosale20-prog/Exam_Craft
+
+---
+
+# 🛠 Tech Stack
+
+## Frontend
+
+- Streamlit
+
+## Backend
+
+- Python
+
+## AI
+
+- Google Gemini 2.5 Flash
+- LangChain
+
+## Database
+
+- Supabase
+
+## Document Processing
+
+- PyMuPDF
+- python-docx
+
+## Export
+
+- ReportLab
+- python-docx
+
+## Retrieval
+
+- FAISS
+
+---
+
+# 📂 Project Structure
+
+```text
+ExamCraft_AI/
+│
+├── app.py
+├── ai_engine.py
+├── answer_generator.py
+├── question_generator.py
+├── document_processor.py
+├── data_loader.py
+├── report_generator.py
+├── ui.py
+├── ui_auth.py
+├── config.py
+│
+├── database/
+│   ├── paper_db.py
+│   └── supabase_client.py
+│
+├── outputs/
+├── uploads/
+│
+├── requirements.txt
+├── README.md
+└── .gitignore
 ```
 
-On macOS or Linux, use `python3` instead of `py`.
+---
 
-Create a local environment file from the safe template:
+# ⚙️ Installation
 
-```powershell
-Copy-Item .env.example .env
+Clone the repository
+
+```bash
+git clone https://github.com/ishwaribhosale20-prog/Exam_Craft.git
 ```
 
-Open `.env` and set your Gemini credential:
+Move into the project
+
+```bash
+cd Exam_Craft
+```
+
+Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it
+
+### Windows
+
+```bash
+.venv\Scripts\activate
+```
+
+### Linux / macOS
+
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+Run the application
+
+```bash
+streamlit run app.py
+```
+
+---
+
+# 🔑 Environment Variables
+
+Create a `.env` file in the project root.
 
 ```env
-GOOGLE_API_KEY=your-real-gemini-api-key
+GOOGLE_API_KEY=YOUR_API_KEY
+SUPABASE_URL=YOUR_SUPABASE_URL
+SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+GEMINI_MODEL=gemini-2.5-flash
 ```
 
-Never commit `.env` or expose an API key in source code.
+---
 
-## Run the application
+# 📄 Supported File Types
 
-```powershell
-py -m streamlit run app.py
+- PDF
+- DOCX
+- TXT
+
+---
+
+# 📤 Export Options
+
+- PDF Question Paper
+- DOCX Question Paper
+- PDF Answer Key
+- DOCX Answer Key
+
+---
+
+# 📸 Screenshots
+
+> Add screenshots here after capturing the application.
+
+### Login
+
+```
+screenshots/login.png
 ```
 
-Then open the local URL shown by Streamlit, normally:
+### Dashboard
+
+```
+screenshots/dashboard.png
+```
+
+### Generated Question Paper
+
+```
+screenshots/question-paper.png
+```
+
+### Answer Key
+
+```
+screenshots/answer-key.png
+```
+
+---
+
+# 🔒 Authentication
+
+Authentication is handled using **Supabase Auth**.
+
+Features include:
+
+- User Registration
+- Secure Login
+- Session Management
+- Logout
+
+---
+
+# 🧠 AI Workflow
 
 ```text
-http://localhost:8501
+Upload Document
+        │
+        ▼
+Document Processing
+        │
+        ▼
+Text Extraction
+        │
+        ▼
+Google Gemini
+        │
+        ▼
+Question Generation
+        │
+        ▼
+Answer Key Generation
+        │
+        ▼
+PDF / DOCX Export
 ```
 
-## Project architecture
+---
 
-```text
-.
-|-- app.py                    Streamlit entry point and workflow orchestration
-|-- config.py                 Environment-backed typed settings
-|-- data_loader.py            Upload validation and secure persistence
-|-- document_processor.py     PDF, DOCX, and TXT extraction/statistics
-|-- prompts.py                Gemini prompt templates and output contracts
-|-- ai_engine.py              Lazy Gemini service and JSON response parsing
-|-- question_generator.py     Paper settings and question validation
-|-- answer_generator.py       Answer-key generation and normalization
-|-- report_generator.py       PDF and DOCX report exports
-|-- ui.py                     Reusable Streamlit presentation components
-|-- utils.py                  Logging, formatting, and dashboard helpers
-|-- requirements.txt          Python dependencies
-|-- .env.example              Safe environment configuration template
-|-- assets/                   Static assets
-|-- uploads/                  Persisted source documents
-|-- outputs/                  Generated reports
-|-- tests/                    Automated tests
-```
+# 🎯 Future Improvements
 
-## Workflow
+- GitHub Actions CI/CD
+- Admin Dashboard
+- Analytics Dashboard
+- Question Difficulty Analysis
+- Bloom's Taxonomy Support
+- Multiple AI Model Support
+- Subject Templates
+- OCR for Image-based PDFs
 
-1. Upload one study document.
-2. Review the extracted source statistics.
-3. Select subject, chapter, grade, question types, difficulty, Bloom levels, marks, and duration.
-4. Generate the paper using grounded Gemini prompts.
-5. Review the normalized question paper and answer key.
-6. Download PDF or DOCX versions.
+---
 
-## Validation and tests
+# 👩‍💻 Author
 
-The modular services can be tested without a Gemini API key by injecting a fake model. Run the project test suite when tests are present:
+**Ishwari Bhosale**
 
-```powershell
-py -m pytest -q
-```
+Artificial Intelligence & Machine Learning Engineer
 
-Useful focused checks during development:
+GitHub
 
-```powershell
-py -c "import app; print('application import OK')"
-py -m streamlit run app.py --server.headless true --server.port 8501
-```
+https://github.com/ishwaribhosale20-prog
 
-## Production notes
+LinkedIn
 
-- Store `GOOGLE_API_KEY` in a managed secret store when deploying.
-- Restrict upload size and file types at the application and reverse-proxy layers.
-- Use a persistent, access-controlled storage strategy for uploads and generated files.
-- Add authentication and per-user isolation before exposing the app to multiple institutions.
-- Add request quotas, model observability, and retention policies for production traffic.
-- Review generated papers before distributing them to students; AI output remains subject to educator approval.
+(Add your LinkedIn URL)
 
-## Deployment
+Portfolio
 
-The app can run on Streamlit Community Cloud or any environment capable of running Streamlit. Configure the environment variables through the deployment platform's secret manager and use:
+(Add your Portfolio URL)
 
-```text
-streamlit run app.py --server.headless true --server.port $PORT
-```
+---
 
-The application currently uses local filesystem directories for uploads and exports. Replace those with object storage and a database before a horizontally scaled deployment.
+# ⭐ Support
+
+If you found this project useful, consider giving it a ⭐ on GitHub.
+
+---
+
+# 📜 License
+
+This project is licensed under the MIT License.
