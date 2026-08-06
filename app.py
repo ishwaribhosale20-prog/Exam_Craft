@@ -119,18 +119,22 @@ def _generate_paper(request: Any) -> None:
             ]
 
         try:
-            save_paper(
+            result = save_paper(
                 st.session_state.user,
                 request,
                 paper,
             )
-        except Exception as e:
-            st.warning(f"Paper generated, but couldn't save to database: {e}")
 
+            st.success("✅ Paper saved to database")
+            st.write(result)
+
+        except Exception as e:
+            st.error(e)
         st.session_state.question_paper = paper
         st.session_state.answer_key = answer_key
         st.session_state.export_files = files
         st.session_state.generation_error = None
+        
 
     except (AIEngineError, QuestionGenerationError, OSError) as error:
         LOGGER.exception("Paper generation failed")

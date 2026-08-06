@@ -1,21 +1,20 @@
-# Core application
 streamlit>=1.57,<2.0
 python-dotenv>=1.0,<2.0
 
-# Google Gemini and LangChain
 langchain>=0.3,<2.0
 langchain-community>=0.3,<1.0
 langchain-google-genai>=2.0,<3.0
+google-generativeai>=0.8,<1.0
 
-# Document processing
 PyMuPDF>=1.24,<2.0
 python-docx>=1.1,<2.0
 
-# Data and reporting
 pandas>=2.2,<4.0
 matplotlib>=3.9,<4.0
 reportlab>=4.2,<5.0
 Pillow>=10.4,<13.0
 
-# Optional vector retrieval backend
 faiss-cpu>=1.8,<2.0
+
+supabase>=2.0,<3.0
+httpx>=0.28,<1.0

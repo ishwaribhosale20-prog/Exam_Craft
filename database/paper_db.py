@@ -1,17 +1,7 @@
-from supabase import create_client
-from config import settings
-
-# Create Supabase client
-supabase = create_client(
-    settings.supabase_url,
-    settings.supabase_key,
-)
-
+from database.client import supabase
+from supabase import Client
 
 def save_paper(user_email, request, paper):
-    """
-    Save a generated question paper to the Supabase 'papers' table.
-    """
 
     data = {
         "user_email": user_email,
@@ -22,4 +12,10 @@ def save_paper(user_email, request, paper):
         "questions": len(paper.questions),
     }
 
-    return supabase.table("papers").insert(data).execute()
+
+
+    result = supabase.table("papers").insert(data).execute()
+
+    print(result)
+
+    return result
